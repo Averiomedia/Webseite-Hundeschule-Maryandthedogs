@@ -1,18 +1,121 @@
 {
   "intro": "6d27ac58-3b74-4033-8ca6-3af3624b7ac9",
-  "1":  { "easy": "e6607f42-547d-4bd9-a645-0ca55cf40bea", "medium": "ed5b6e95-a08c-4132-b0f8-014182d02db6", "hard": "775a2421-4762-41d9-b087-4a270580a70b" },
-  "2":  { "easy": "240a1dbc-b48a-4370-b478-bde68a170ea2", "medium": "00c4d106-64f1-4d26-9422-8aa937a04a49", "hard": "29a1f534-447f-42a6-8ab5-fe1a9b740417" },
-  "3":  { "easy": "22fdddbe-6bfd-45a6-8dc8-d09b09f1c3f9", "medium": "1cbeb409-c505-4568-95d5-ee6140f76501", "hard": "1152c788-1f8d-419d-942e-70f7226dc9ea" },
-  "4":  { "easy": "ab6e357b-0383-402d-8d7d-08ed4be42fcb", "medium": ["c78e1539-b807-408e-b447-57dd8601982d", "8db17de6-c21f-4074-83c9-c58169f57729"], "hard": "55d25555-5d71-4640-9d73-419e5c2009c5" },
-  "5":  { "easy": "0d0d0a50-e541-4b36-8050-f0574832ef88", "medium": "9e76c522-56a3-4820-b6f4-6ec62927f424", "hard": "20cfc55e-bc6c-44fe-aa1b-771c36a0a240" },
-  "6":  { "easy": "25a93d72-3dbe-42dc-b79d-cff3c9af833c", "medium": "145c97e1-c632-46e6-9280-176557ddcfa1", "hard": ["145c97e1-c632-46e6-9280-176557ddcfa1", "e392bdf1-8e74-4938-a374-bb1f28c62492", "71f254e3-02a6-4bb3-bba5-3e71ed6e6a07"] },
-  "7":  { "easy": "9bc23273-87df-47b9-8a61-3034bbbc868f", "medium": "ad62bab6-d6c2-4eb2-832a-a0d6c997c1e0", "hard": "57b53584-e944-452b-8598-5437e3d65669" },
-  "8":  { "easy": "0952c23d-2e4b-47af-92f3-e0916c6227f0", "medium": "8809722b-a8f4-4442-a08e-3075cde39212", "hard": "b071aa83-2604-4835-b080-65a65bfebab4" },
-  "9":  { "easy": "7a9dc148-ef61-4840-8218-449c2353c5f6", "medium": "98fdafa0-adda-4246-815b-f81bcfccb58b", "hard": "80975d1a-f944-4277-82bd-a593a61fd6a7" },
-  "10": { "easy": ["06af64ed-af70-4532-acd4-3e6a6ce9cf3b", "74dac334-59b3-4f73-bb26-f2a8def762a4", "23ae8791-f0a0-4764-a209-d307fe52cafe"], "medium": "30feef61-ee88-49e5-8e87-5b09f2af23f9", "hard": "1a298b3f-6b90-48c8-940a-0e994d0e1b12" },
-  "11": { "easy": ["c8c87492-3c36-4776-b4ef-f93654488c94", "e86d8022-1a7f-4c92-a20c-dfa1bdeb2fa5"], "medium": ["52703959-45f5-4c56-8c7d-e8781b381686", "fcc96050-2dd4-4c7b-8f50-817b6e2f18df"], "hard": ["663507da-19f2-4bf5-a4df-3c0d83486b2f", "4411b7ba-9168-42f0-bcee-2d8b82692eeb"] },
-  "12": { "explain": "10d708aa-b619-4722-a319-ac506533b5bb", "easy": "", "medium": "", "hard": "" },
-  "13": { "easy": "", "medium": "", "hard": "" },
-  "14": { "easy": "", "medium": "", "hard": "" },
-  "15": { "steps": [["66e13951-0fb3-4681-9512-7b81a111bc52", "de0d9355-395c-4c5a-8e71-880ff1cc3058"], ["1b938155-0fef-4992-9136-879c45850bc6", "13a85052-104c-430d-ae97-3a1e6c4cad1f"], ["3e31dd0e-bea9-4fbb-b9c0-38c032fa803e", "85387c97-a9fd-4373-91ef-d5cf064349ee"], ["7f21c468-823e-49f2-9825-72e7dcf2a89e", "a4499800-c21e-461e-893c-dffedf432612"]] }
+  "1": {
+    "easy": "e6607f42-547d-4bd9-a645-0ca55cf40bea",
+    "medium": "ed5b6e95-a08c-4132-b0f8-014182d02db6",
+    "hard": "775a2421-4762-41d9-b087-4a270580a70b"
+  },
+  "2": {
+    "easy": "240a1dbc-b48a-4370-b478-bde68a170ea2",
+    "medium": "00c4d106-64f1-4d26-9422-8aa937a04a49",
+    "hard": "29a1f534-447f-42a6-8ab5-fe1a9b740417"
+  },
+  "3": {
+    "easy": "22fdddbe-6bfd-45a6-8dc8-d09b09f1c3f9",
+    "medium": "1cbeb409-c505-4568-95d5-ee6140f76501",
+    "hard": "1152c788-1f8d-419d-942e-70f7226dc9ea"
+  },
+  "4": {
+    "easy": "ab6e357b-0383-402d-8d7d-08ed4be42fcb",
+    "medium": [
+      "c78e1539-b807-408e-b447-57dd8601982d",
+      "8db17de6-c21f-4074-83c9-c58169f57729"
+    ],
+    "hard": "55d25555-5d71-4640-9d73-419e5c2009c5"
+  },
+  "5": {
+    "easy": "0d0d0a50-e541-4b36-8050-f0574832ef88",
+    "medium": "9e76c522-56a3-4820-b6f4-6ec62927f424",
+    "hard": "20cfc55e-bc6c-44fe-aa1b-771c36a0a240"
+  },
+  "6": {
+    "easy": "25a93d72-3dbe-42dc-b79d-cff3c9af833c",
+    "medium": "145c97e1-c632-46e6-9280-176557ddcfa1",
+    "hard": [
+      "145c97e1-c632-46e6-9280-176557ddcfa1",
+      "e392bdf1-8e74-4938-a374-bb1f28c62492",
+      "71f254e3-02a6-4bb3-bba5-3e71ed6e6a07"
+    ]
+  },
+  "7": {
+    "easy": "9bc23273-87df-47b9-8a61-3034bbbc868f",
+    "medium": "ad62bab6-d6c2-4eb2-832a-a0d6c997c1e0",
+    "hard": "57b53584-e944-452b-8598-5437e3d65669"
+  },
+  "8": {
+    "easy": "0952c23d-2e4b-47af-92f3-e0916c6227f0",
+    "medium": "8809722b-a8f4-4442-a08e-3075cde39212",
+    "hard": "b071aa83-2604-4835-b080-65a65bfebab4"
+  },
+  "9": {
+    "easy": "7a9dc148-ef61-4840-8218-449c2353c5f6",
+    "medium": "98fdafa0-adda-4246-815b-f81bcfccb58b",
+    "hard": "80975d1a-f944-4277-82bd-a593a61fd6a7"
+  },
+  "10": {
+    "easy": [
+      "06af64ed-af70-4532-acd4-3e6a6ce9cf3b",
+      "74dac334-59b3-4f73-bb26-f2a8def762a4",
+      "23ae8791-f0a0-4764-a209-d307fe52cafe"
+    ],
+    "medium": "30feef61-ee88-49e5-8e87-5b09f2af23f9",
+    "hard": "1a298b3f-6b90-48c8-940a-0e994d0e1b12"
+  },
+  "11": {
+    "easy": [
+      "c8c87492-3c36-4776-b4ef-f93654488c94",
+      "e86d8022-1a7f-4c92-a20c-dfa1bdeb2fa5"
+    ],
+    "medium": [
+      "52703959-45f5-4c56-8c7d-e8781b381686",
+      "fcc96050-2dd4-4c7b-8f50-817b6e2f18df"
+    ],
+    "hard": [
+      "663507da-19f2-4bf5-a4df-3c0d83486b2f",
+      "4411b7ba-9168-42f0-bcee-2d8b82692eeb"
+    ]
+  },
+  "12": {
+    "explain": "10d708aa-b619-4722-a319-ac506533b5bb",
+    "easy": "",
+    "medium": "",
+    "hard": ""
+  },
+  "13": {
+    "easy": [
+      "6ec1c432-5cdc-4127-bfbe-749627082f2d"
+    ],
+    "medium": "",
+    "hard": "",
+    "labels": {
+      "easy": [
+        "Schritt 1 – Locken"
+      ]
+    }
+  },
+  "14": {
+    "easy": "",
+    "medium": "",
+    "hard": ""
+  },
+  "15": {
+    "steps": [
+      [
+        "66e13951-0fb3-4681-9512-7b81a111bc52",
+        "de0d9355-395c-4c5a-8e71-880ff1cc3058"
+      ],
+      [
+        "1b938155-0fef-4992-9136-879c45850bc6",
+        "13a85052-104c-430d-ae97-3a1e6c4cad1f"
+      ],
+      [
+        "3e31dd0e-bea9-4fbb-b9c0-38c032fa803e",
+        "85387c97-a9fd-4373-91ef-d5cf064349ee"
+      ],
+      [
+        "7f21c468-823e-49f2-9825-72e7dcf2a89e",
+        "a4499800-c21e-461e-893c-dffedf432612"
+      ]
+    ]
+  }
 }

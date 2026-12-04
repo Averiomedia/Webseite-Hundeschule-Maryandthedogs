@@ -199,6 +199,8 @@
 
     /* Levels */
     .levels-wrap { margin-bottom: 14px; }
+    .levels-hint { font-size: .8rem; color: var(--text-muted); margin: -4px 0 10px; }
+    .steps-note { font-size: .84rem; line-height: 1.6; background: rgba(139,94,60,.08); border-left: 3px solid var(--brown-light); padding: 10px 12px; border-radius: 6px; margin: -6px 0 18px; }
     .levels-legend { font-size: .78rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: block; }
     .levels-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .level-btn {
@@ -378,6 +380,9 @@
     .video-wrap { margin: 14px 0 4px; border-radius: 10px; overflow: hidden; aspect-ratio: 16/9; background: #000; }
     .video-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
     .video-part { margin: 14px 0 -6px; font-size: .82rem; font-weight: 600; color: var(--text-muted); }
+    .video-kind { display: inline-block; margin: 6px 0 4px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+    .video-kind.is-build { background: #E6F0E3; color: #3F6B3A; }
+    .video-kind.is-step  { background: #F6E9DC; color: #8B5E3C; }
     .intro-video { margin: 0 0 18px; }
     .intro-video:empty { display: none; }
     .intro-video .video-wrap { margin: 0; }
@@ -684,42 +689,52 @@ async function loadDayVideo(dayId) {
   return urls.filter(Boolean);
 }
 
+// Liefert [{url, label}] – Beschriftung je Teil optional aus videos.json: "labels": { "easy": ["Schritt 1 …", …] }
 async function loadVideo(dayId, level) {
-  const v   = VIDEOS[String(dayId)]?.[level];
-  const ids = (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string' && x.trim());
+  const day    = VIDEOS[String(dayId)] || {};
+  const v      = day[level];
+  const ids    = (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string' && x.trim());
+  const labels = day.labels?.[level] || [];
   if (!ids.length) return [];
   const urls = await Promise.all(ids.map(loadVideoUrl));
-  return urls.filter(Boolean);
+  return urls.map((url, i) => ({ url, label: labels[i] || (ids.length > 1 ? `Teil ${i + 1} von ${ids.length}` : '') }))
+             .filter(x => x.url);
 }
 
-// ── Wochenweise Freischaltung ─────────────────────────────────────────────────
+const LEVEL_VIDEO_INFO = {
+  easy:   { cls: 'is-build', text: 'Aufbau – schau dir dieses Video zuerst an' },
+  medium: { cls: 'is-step',  text: 'Steigerung – erst, wenn Leicht sicher klappt' },
+  hard:   { cls: 'is-step',  text: 'Steigerung – erst, wenn Mittel sicher klappt' },
+};
+
+// ── Tageweise Freischaltung ───────────────────────────────────────────────────
+// Tag N wird am Startdatum + (N-1) Tagen freigeschaltet. Der Bonus (Tag 15) zusammen mit Tag 14.
 function getStartDate() { return getCookieVal('ch_start'); }
 
 function today() { return new Date().toISOString().split('T')[0]; }
 
+function unlockOffset(dayId) { return Math.min(dayId, 14) - 1; }
+
+function unlockIso(dayId) {
+  const d = new Date(getStartDate() + 'T12:00:00');
+  d.setDate(d.getDate() + unlockOffset(dayId));
+  return d.toISOString().split('T')[0];
+}
+
 function isUnlocked(dayId) {
   if (IS_ADMIN) {
     if (adminSimDay === null) return true; // admin: alle frei
-    return dayId <= 7 ? adminSimDay >= 1 : adminSimDay >= 8;
+    return Math.min(dayId, 14) <= adminSimDay;
   }
   const startStr = getStartDate();
   if (!startStr || startStr === 'admin') return true;
-  const todayStr = today();
-  if (todayStr < startStr) return false; // vor Startdatum (Fallback, Server macht das auch)
-  if (dayId <= 7) return true; // Woche 1 immer verfügbar ab Startdatum
-  // Woche 2 + Bonus: Startdatum + 7 Tage
-  const week2 = new Date(startStr);
-  week2.setDate(week2.getDate() + 7);
-  return todayStr >= week2.toISOString().split('T')[0];
+  return today() >= unlockIso(dayId);
 }
 
 function unlockDateFor(dayId) {
-  if (dayId <= 7) return null;
   const startStr = getStartDate();
   if (!startStr || startStr === 'admin') return null;
-  const d = new Date(startStr);
-  d.setDate(d.getDate() + 7);
-  return d.toLocaleDateString('de-DE', { day: '2-digit', month: 'long' });
+  return new Date(unlockIso(dayId) + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: 'long' });
 }
 
 // ── Motivation ──────────────────────────────────────────────────────────────
@@ -768,10 +783,8 @@ function buildCard(day) {
   if (locked) {
     const unlockDate = unlockDateFor(day.id);
     const hint = unlockDate
-      ? `Woche 2 startet am ${unlockDate}`
-      : day.id <= 7
-        ? 'Startet mit Beginn deiner Challenge'
-        : 'Verfügbar ab Woche 2';
+      ? `Wird am ${unlockDate} freigeschaltet`
+      : 'Wird bald freigeschaltet';
     return `
 <div class="day-card is-locked" id="day-${day.id}">
   <div class="day-summary">
@@ -820,12 +833,14 @@ function buildCard(day) {
   <div class="day-body">
     <p class="day-goal"><strong>Ziel:</strong> ${day.goal}</p>
 
-    <div class="day-instructions"><strong>So geht's:</strong><p>${day.instructions.replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')}</p></div>
+    <div class="day-instructions"><strong>So baust du die Übung auf:</strong><p>${day.instructions.replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')}</p></div>
+    ${day.levels && /(Schritt|Station) \d/.test(day.instructions) ? `<p class="steps-note">Die Schritte oben sind der Aufbau der Übung – du siehst sie alle nacheinander im Video bei <strong>Leicht</strong>. Die Stufen sind keine einzelnen Schritte, sondern Steigerungen, sobald der Aufbau sitzt.</p>` : ''}
 
     <div class="day-video" id="dayvideo-${day.id}"></div>
 
     ${day.steps ? stepsHtml : `<div class="levels-wrap">
       <span class="levels-legend">Deine Stufe</span>
+      <p class="levels-hint">Leicht = Grundübung · Mittel und Anspruchsvoll = Steigerungen, wenn Leicht sicher klappt</p>
       <div class="levels-row" id="lvrow-${day.id}">${levelOpts}</div>
       <div class="level-desc" id="lvdesc-${day.id}">${descText}</div>
       <div id="video-${day.id}"></div>
@@ -906,11 +921,13 @@ function attachCardEvents(id) {
     const videoWrap = document.getElementById('video-' + id);
     if (!videoWrap) return;
     videoWrap.innerHTML = '<p class="video-loading">Video wird geladen …</p>';
-    loadVideo(id, level).then(urls => {
-      videoWrap.innerHTML = urls.map((url, i) =>
-        (urls.length > 1 ? `<p class="video-part">Teil ${i + 1} von ${urls.length}</p>` : '') +
-        `<div class="video-wrap"><iframe src="${url}" allowfullscreen loading="lazy" allow="autoplay"></iframe></div>`
-      ).join('');
+    loadVideo(id, level).then(vids => {
+      const info = LEVEL_VIDEO_INFO[level];
+      videoWrap.innerHTML = (vids.length && info ? `<p class="video-kind ${info.cls}">${info.text}</p>` : '') +
+        vids.map(({ url, label }) =>
+          (label ? `<p class="video-part">${label}</p>` : '') +
+          `<div class="video-wrap"><iframe src="${url}" allowfullscreen loading="lazy" allow="autoplay"></iframe></div>`
+        ).join('');
     });
   }
 
@@ -922,7 +939,7 @@ function attachCardEvents(id) {
     if (!box) return;
     dayVideoLoaded = true;
     loadDayVideo(id).then(urls => {
-      box.innerHTML = urls.map((url, i) =>
+      box.innerHTML = (urls.length ? '<p class="video-kind is-build">Erklärvideo – schau es dir an, bevor du mit den Stufen startest</p>' : '') + urls.map((url, i) =>
         (urls.length > 1 ? `<p class="video-part">Teil ${i + 1} von ${urls.length}</p>` : '') +
         `<div class="video-wrap"><iframe src="${url}" allowfullscreen loading="lazy" allow="autoplay"></iframe></div>`
       ).join('');
