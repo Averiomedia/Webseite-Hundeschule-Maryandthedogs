@@ -131,9 +131,13 @@ export default async function handler(req: Request, context: Context): Promise<R
       ]);
     }
 
-    if (!valid.has(code)) return redirectTo(`${loginUrl}?error=1`);
+    if (!valid.has(code)) {
+      console.log(`Falscher Code eingegeben: ${code}`);
+      return redirectTo(`${loginUrl}?error=1`);
+    }
 
     const startDate = valid.get(code) ?? new Date().toISOString().split("T")[0];
+    console.log(`Login: ${code} (Start ${startDate})`);
     const sig   = await hmacSign(secret, code);
     const token = btoa(`${code}:${sig}`);
 
