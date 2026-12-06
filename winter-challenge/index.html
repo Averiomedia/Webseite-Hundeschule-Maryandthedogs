@@ -939,7 +939,8 @@ function attachCardEvents(id) {
     if (!box) return;
     dayVideoLoaded = true;
     loadDayVideo(id).then(urls => {
-      box.innerHTML = (urls.length ? '<p class="video-kind is-build">Erklärvideo – schau es dir an, bevor du mit den Stufen startest</p>' : '') + urls.map((url, i) =>
+      const startWith = ALL_DAYS.find(d => d.id === id)?.steps ? 'Schritt 1' : 'den Stufen';
+      box.innerHTML = (urls.length ? `<p class="video-kind is-build">Erklärvideo – schau es dir zuerst an, bevor du mit ${startWith} startest</p>` : '') + urls.map((url, i) =>
         (urls.length > 1 ? `<p class="video-part">Teil ${i + 1} von ${urls.length}</p>` : '') +
         `<div class="video-wrap"><iframe src="${url}" allowfullscreen loading="lazy" allow="autoplay"></iframe></div>`
       ).join('');
