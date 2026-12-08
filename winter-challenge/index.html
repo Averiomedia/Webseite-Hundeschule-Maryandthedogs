@@ -114,6 +114,13 @@
     .progress-fill { height: 100%; background: linear-gradient(to right, var(--brown), var(--sage)); border-radius: 99px; transition: width .6s ease; width: 0; }
     .next-hint { font-size: .88rem; font-weight: 500; color: var(--brown); margin-bottom: 4px; }
     .motivation { font-size: .85rem; color: var(--text-muted); font-style: italic; }
+    .streak { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: var(--sage-light); font-size: .88rem; line-height: 1.5; }
+    .streak strong { color: var(--brown); }
+    .reminder-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--surface2); font-size: .85rem; }
+    .reminder-label { color: var(--text-muted); }
+    .reminder-time { font: inherit; padding: 8px 10px; border: 1px solid var(--surface2); border-radius: 10px; background: var(--bg); min-height: 44px; }
+    .reminder-btn { font: inherit; font-weight: 600; padding: 10px 14px; min-height: 44px; border: 0; border-radius: 10px; background: var(--brown); color: #fff; cursor: pointer; }
+    .reminder-btn:hover { background: #6E4A2F; }
 
     /* ── Device Hint ────────────────────────────────────────── */
     .device-hint {
@@ -449,6 +456,12 @@
       </div>
       <div id="next-hint" class="next-hint"></div>
       <div id="motivation"  class="motivation"></div>
+      <div id="streak" class="streak hidden" aria-live="polite"></div>
+      <div class="reminder-row">
+        <label for="reminder-time" class="reminder-label">📅 Tägliche Erinnerung um</label>
+        <input type="time" id="reminder-time" value="18:00" class="reminder-time">
+        <button type="button" id="reminder-btn" class="reminder-btn">In meinen Kalender</button>
+      </div>
     </section>
 
     <!-- Device hint -->
@@ -748,6 +761,81 @@ function getMotivation(pct) {
 }
 
 // ── Progress ────────────────────────────────────────────────────────────────
+// ── Streak: Tage in Folge, an denen etwas abgehakt wurde ─────────────────────
+function activeDates() {
+  const set = new Set();
+  Object.values(S.days || {}).forEach(ds => {
+    if (!ds) return;
+    if (ds.doneDate) set.add(ds.doneDate);
+    Object.values(ds.levelsDone || {}).forEach(d => typeof d === 'string' && set.add(d));
+    Object.values(ds.stepsDone  || {}).forEach(d => typeof d === 'string' && set.add(d));
+  });
+  return set;
+}
+function isoShift(iso, n) {
+  const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n);
+  return d.toISOString().split('T')[0];
+}
+function getStreak() {
+  const dates = activeDates();
+  const t = today();
+  const doneToday = dates.has(t);
+  let cur = doneToday ? t : isoShift(t, -1), n = 0;
+  while (dates.has(cur)) { n++; cur = isoShift(cur, -1); }
+  return { n, doneToday };
+}
+function renderStreak() {
+  const box = document.getElementById('streak');
+  if (!box) return;
+  const { n, doneToday } = getStreak();
+  if (!n) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const tage = n === 1 ? '1 Tag' : n + ' Tage';
+  box.innerHTML = doneToday
+    ? `🔥 <strong>${tage} in Folge</strong> – stark, ihr bleibt dran!`
+    : `🔥 <strong>${tage} in Folge</strong> – heute noch eine Übung abhaken, damit eure Serie weiterläuft.`;
+}
+
+// ── Erinnerung: wiederkehrender Kalendertermin (.ics) ───────────────────────
+function makeReminderIcs(time) {
+  const [hh, mm] = (time || '18:00').split(':').map(Number);
+  const start = new Date(); start.setHours(hh, mm, 0, 0);
+  if (start < new Date()) start.setDate(start.getDate() + 1);
+  const startStr = getStartDate();
+  let left = 14;
+  if (startStr && startStr !== 'admin') {
+    const end = new Date(isoShift(startStr, 13) + 'T23:59:00');
+    left = Math.max(1, Math.round((end - start) / 86400000) + 1);
+  }
+  const p = n => String(n).padStart(2, '0');
+  const dt = d => `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const endT = new Date(start.getTime() + 15 * 60000);
+  const url = location.origin + '/winter-challenge/';
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mary and the Dogs//Winter-Challenge//DE', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:winterchallenge-' + Date.now() + '@maryandthedogs.de',
+    'DTSTAMP:' + stamp,
+    'DTSTART:' + dt(start), 'DTEND:' + dt(endT),
+    'RRULE:FREQ=DAILY;COUNT=' + left,
+    'SUMMARY:🐾 Winter-Challenge: Übung des Tages',
+    'DESCRIPTION:Zeit für eure tägliche Übung! ' + url,
+    'URL:' + url,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Winter-Challenge: Zeit für eure Übung!', 'TRIGGER:PT0M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', ''
+  ].join('\r\n');
+}
+function downloadReminder() {
+  const time = document.getElementById('reminder-time')?.value || '18:00';
+  const blob = new Blob([makeReminderIcs(time)], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'winter-challenge-erinnerung.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
 function renderProgress() {
   const done  = DAYS.filter(d => S.days[d.id]?.done).length;
   const total = DAYS.length;
@@ -758,6 +846,7 @@ function renderProgress() {
   document.getElementById('progress-fill').style.width = pct + '%';
   document.getElementById('progress-bar').setAttribute('aria-valuenow', done);
   document.getElementById('motivation').textContent    = getMotivation(pct);
+  renderStreak();
 
   const nextDay = DAYS.find(d => !S.days[d.id]?.done);
   const hint    = document.getElementById('next-hint');
@@ -766,9 +855,32 @@ function renderProgress() {
     document.getElementById('completion').classList.remove('hidden');
     document.getElementById('cert-dog').textContent  = S.dogName;
     document.getElementById('cert-date').textContent = 'Abgeschlossen am ' + new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
-  } else if (nextDay) {
+  } else if (nextDay && isUnlocked(nextDay.id)) {
     hint.textContent = 'Heute dran: Tag ' + nextDay.id + ' · ' + nextDay.title;
+  } else if (nextDay) {
+    const when = unlockDateFor(nextDay.id);
+    hint.textContent = '✓ Für heute geschafft! Tag ' + nextDay.id + (when ? ' wird am ' + when + ' freigeschaltet.' : ' wird bald freigeschaltet.');
   }
+}
+
+// ── Wiederholungen: eigener Zähler je Stufe ──────────────────────────────────
+const LV_LABEL = { easy: 'Leicht', medium: 'Mittel', hard: 'Anspruchsvoll' };
+function countKey(id) {
+  const day = ALL_DAYS.find(d => d.id === id);
+  if (!day?.levels) return 'all';
+  return S.days[id]?.level || 'easy';
+}
+function getCount(id) {
+  const ds = S.days[id] || {};
+  if (!ds.counts) {               // alte Speicherstände: bisherigen Zähler der gewählten Stufe zuordnen
+    ds.counts = {};
+    if (ds.count) ds.counts[countKey(id)] = ds.count;
+  }
+  return ds.counts[countKey(id)] || 0;
+}
+function counterLabel(id) {
+  const k = countKey(id);
+  return k === 'all' ? 'Wiederholungen heute:' : `Wiederholungen (${LV_LABEL[k]}):`;
 }
 
 // ── Build day card HTML ──────────────────────────────────────────────────────
@@ -777,7 +889,7 @@ function buildCard(day) {
   const ds      = S.days[day.id];
   const isDone  = ds?.done || false;
   const lv      = ds?.level || '';
-  const count   = ds?.count || 0;
+  const count   = ds ? getCount(day.id) : 0;
   const notes   = (ds?.notes || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
   if (locked) {
@@ -851,7 +963,7 @@ function buildCard(day) {
     <div class="day-tip-row">💡 <span>${day.tip}</span></div>
 
     <div class="counter-row">
-      <span class="counter-label">Wiederholungen heute:</span>
+      <span class="counter-label" id="cntlbl-${day.id}">${counterLabel(day.id)}</span>
       <div class="counter-ctrl">
         <button class="btn-counter" data-day="${day.id}" data-action="minus" aria-label="Weniger">−</button>
         <span class="counter-val" id="cnt-${day.id}">${count}</span>
@@ -1026,6 +1138,8 @@ function attachCardEvents(id) {
       radio.closest('.level-btn').classList.add('selected');
       updateVideo(radio.value);
       syncLevelDone(radio.value);
+      document.getElementById('cnt-' + id).textContent    = getCount(id);
+      document.getElementById('cntlbl-' + id).textContent = counterLabel(id);
     });
   });
 
@@ -1042,10 +1156,11 @@ function attachCardEvents(id) {
   // Counter
   document.querySelectorAll(`.btn-counter[data-day="${id}"]`).forEach(btn => {
     btn.addEventListener('click', () => {
-      const cur = S.days[id].count || 0;
-      S.days[id].count = btn.dataset.action === 'plus' ? cur + 1 : Math.max(0, cur - 1);
+      const cur = getCount(id);
+      const val = btn.dataset.action === 'plus' ? cur + 1 : Math.max(0, cur - 1);
+      S.days[id].counts[countKey(id)] = val;
       saveState(S);
-      document.getElementById('cnt-' + id).textContent = S.days[id].count;
+      document.getElementById('cnt-' + id).textContent = val;
     });
   });
 
@@ -1171,6 +1286,7 @@ updateDogDisplay();
 renderDays();
 renderProgress();
 if (!S.dogName) showSetup();
+document.getElementById('reminder-btn')?.addEventListener('click', downloadReminder);
 </script>
 </body>
 </html>
